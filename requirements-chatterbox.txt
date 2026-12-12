@@ -1,0 +1,5 @@
+# Motor local Chatterbox Multilingual (MIT) con clonación de voz.
+# Pesado: instala PyTorch (~2.5 GB) y descarga ~3 GB de modelos la primera vez.
+# Recomendado: Python 3.11 y GPU NVIDIA. Para GPU instala antes torch con CUDA (ver README).
+-r requirements.txt
+chatterbox-tts==0.1.7

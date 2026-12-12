@@ -1,0 +1,24 @@
+[project]
+name = "vozforge"
+version = "1.0.0"
+description = "Estudio de texto a voz multi-motor (Edge TTS, Fish Audio, ElevenLabs, Kokoro, Chatterbox)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["data", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC"]
+ignore = [
+    "B008",   # Depends()/Query() en argumentos es el patrón oficial de FastAPI
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["ignore::DeprecationWarning"]

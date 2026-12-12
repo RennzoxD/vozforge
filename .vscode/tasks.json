@@ -1,0 +1,29 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "VozForge: iniciar",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python -m app",
+      "windows": { "command": "${workspaceFolder}\\.venv\\Scripts\\python -m app" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "VozForge: tests",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python -m pytest -v",
+      "windows": { "command": "${workspaceFolder}\\.venv\\Scripts\\python -m pytest -v" },
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "VozForge: lint",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python -m ruff check app tests",
+      "windows": { "command": "${workspaceFolder}\\.venv\\Scripts\\python -m ruff check app tests" },
+      "problemMatcher": []
+    }
+  ]
+}

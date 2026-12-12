@@ -1,0 +1,20 @@
+services:
+  vozforge:
+    build: .
+    image: vozforge:latest
+    container_name: vozforge
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      HOST: 0.0.0.0
+      ENVIRONMENT: production
+      OPEN_BROWSER: "false"
+      CORS_ORIGINS: '["http://localhost:8000","http://127.0.0.1:8000"]'
+    volumes:
+      - vozforge-data:/srv/vozforge/data   # audios, voces y base de datos persisten
+    restart: unless-stopped
+
+volumes:
+  vozforge-data:

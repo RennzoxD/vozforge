@@ -1,0 +1,19 @@
+# Entorno y secretos
+.venv/
+venv/
+.env
+
+# Datos generados (audios, voces, base de datos)
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.idea/

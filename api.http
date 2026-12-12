@@ -1,0 +1,43 @@
+### Prueba la API desde VS Code con la extensión "REST Client" (clic en "Send Request").
+@base = http://127.0.0.1:8000
+
+### Estado del servicio
+GET {{base}}/api/health
+
+### Motores disponibles
+GET {{base}}/api/providers
+
+### Voces en español peruano (Edge TTS)
+GET {{base}}/api/providers/edge/voices?language=es-PE
+
+### Buscar voces en la biblioteca de Fish Audio
+GET {{base}}/api/providers/fish/voices?q=narrador&language=es
+
+### Generar audio gratis con Edge TTS + subtítulos
+POST {{base}}/api/tts
+Content-Type: application/json
+
+{
+  "text": "Hola, soy VozForge. Estoy hablando desde Juliaca, Puno.",
+  "provider": "edge",
+  "voice_id": "es-PE-AlexNeural",
+  "speed": 1.05,
+  "pitch": 0,
+  "subtitles": true
+}
+
+### Generar con Fish Audio (requiere FISH_API_KEY en .env)
+POST {{base}}/api/tts
+Content-Type: application/json
+
+{
+  "text": "[emocionado] ¡No puedo creer que esto funcione tan bien!",
+  "provider": "fish",
+  "format": "mp3"
+}
+
+### Historial
+GET {{base}}/api/generations?limit=5
+
+### Créditos de Fish Audio
+GET {{base}}/api/providers/fish/account

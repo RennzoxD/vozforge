@@ -1,0 +1,6 @@
+# Motor local Kokoro-82M (Apache 2.0). Requiere Python 3.10 - 3.12.
+# Además necesitas espeak-ng instalado en el sistema (ver README).
+-r requirements.txt
+kokoro>=0.9.4
+soundfile>=0.12
+numpy

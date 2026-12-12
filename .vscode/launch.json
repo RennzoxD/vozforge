@@ -1,0 +1,24 @@
+{
+  // F5 en VS Code arranca el servidor con depurador (breakpoints en app/).
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "VozForge: servidor (debug)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["app.main:app", "--reload", "--port", "8000"],
+      "jinja": true,
+      "justMyCode": true,
+      "envFile": "${workspaceFolder}/.env"
+    },
+    {
+      "name": "VozForge: tests",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["-v"],
+      "justMyCode": false
+    }
+  ]
+}

@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="VozForge: estudio de texto a voz multi-motor, gratis y open source.">
+  <title>VozForge · Estudio de voz</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="VozForge inicio">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="3" y="12" width="3" height="8" rx="1.5"/><rect x="9" y="7" width="3" height="18" rx="1.5"/>
+        <rect x="15" y="3" width="3" height="26" rx="1.5"/><rect x="21" y="9" width="3" height="14" rx="1.5"/>
+        <rect x="27" y="13" width="3" height="6" rx="1.5"/>
+      </svg>
+      <span>Voz<b>Forge</b></span>
+    </a>
+    <nav class="tabs" role="tablist" aria-label="Secciones">
+      <button class="tab is-active" role="tab" data-view="generate" aria-selected="true">Generar</button>
+      <button class="tab" role="tab" data-view="audition" aria-selected="false">Probar voces</button>
+      <button class="tab" role="tab" data-view="clone" aria-selected="false">Clonar voz</button>
+      <button class="tab" role="tab" data-view="history" aria-selected="false">Historial</button>
+      <button class="tab" role="tab" data-view="engines" aria-selected="false">Motores</button>
+    </nav>
+    <a class="api-link" href="/docs" target="_blank" rel="noopener">API ↗</a>
+  </header>
+
+  <main>
+    <!-- ============================== GENERAR ============================== -->
+    <section class="view is-active" id="view-generate" role="tabpanel">
+      <div class="studio">
+        <div class="panel editor">
+          <div class="panel-head">
+            <h1>Escribe lo que quieres que se diga</h1>
+            <span class="counter" id="char-counter">0 / 5000</span>
+          </div>
+          <textarea id="text" spellcheck="true" maxlength="20000"
+            placeholder="Había una vez, en las orillas del lago Titicaca..."></textarea>
+          <div class="chips" id="emotion-chips" hidden>
+            <span class="chips-label">Emociones (Fish Audio):</span>
+          </div>
+          <div class="editor-foot">
+            <div class="samples">
+              <span>Ejemplos:</span>
+              <button class="link" data-sample="narracion">Narración</button>
+              <button class="link" data-sample="anuncio">Anuncio</button>
+              <button class="link" data-sample="noticia">Noticia</button>
+            </div>
+            <button class="btn ghost small" id="clear-text">Limpiar</button>
+          </div>
+
+          <div class="result" id="result" hidden>
+            <div class="player">
+              <button class="play" id="play-btn" aria-label="Reproducir">
+                <svg viewBox="0 0 24 24" class="icon-play"><path d="M7 4.5v15l13-7.5z"/></svg>
+                <svg viewBox="0 0 24 24" class="icon-pause"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+              </button>
+              <canvas id="waveform" height="72" aria-label="Forma de onda; haz clic para buscar"></canvas>
+              <span class="time" id="time">0:00</span>
+            </div>
+            <div class="result-meta">
+              <span id="result-info"></span>
+              <div class="result-actions">
+                <a class="btn ghost small" id="download-audio" href="#" download>Descargar audio</a>
+                <a class="btn ghost small" id="download-srt" href="#" download hidden>Subtítulos .srt</a>
+              </div>
+            </div>
+            <ul class="notes" id="result-notes"></ul>
+          </div>
+        </div>
+
+        <aside class="panel settings">
+          <label class="field-label" for="provider">Motor</label>
+          <div class="provider-grid" id="provider-grid" role="radiogroup" aria-label="Motor de voz"></div>
+
+          <div class="field">
+            <div class="field-row">
+              <label class="field-label" for="voice-search">Voz</label>
+              <select id="language" aria-label="Idioma">
+                <option value="es">Español (todos)</option>
+                <option value="es-PE">Español · Perú</option>
+                <option value="es-MX">Español · México</option>
+                <option value="es-ES">Español · España</option>
+                <option value="es-AR">Español · Argentina</option>
+                <option value="es-CO">Español · Colombia</option>
+                <option value="en">Inglés</option>
+                <option value="pt">Portugués</option>
+                <option value="fr">Francés</option>
+                <option value="it">Italiano</option>
+                <option value="de">Alemán</option>
+                <option value="ja">Japonés</option>
+                <option value="">Todos los idiomas</option>
+              </select>
+            </div>
+            <input id="voice-search" type="search" placeholder="Buscar voz..." autocomplete="off">
+            <div class="voice-list" id="voice-list" role="listbox" aria-label="Voces"></div>
+          </div>
+
+          <div class="field" id="cloned-field" hidden>
+            <label class="field-label" for="cloned-voice">Usar una voz clonada</label>
+            <select id="cloned-voice"><option value="">— Ninguna —</option></select>
+          </div>
+
+          <div class="sliders">
+            <div class="slider" data-cap="speed">
+              <label for="speed">Velocidad <output id="speed-out">1.00×</output></label>
+              <input id="speed" type="range" min="0.5" max="2" step="0.05" value="1">
+            </div>
+            <div class="slider" data-cap="pitch">
+              <label for="pitch">Tono <output id="pitch-out">0 Hz</output></label>
+              <input id="pitch" type="range" min="-50" max="50" step="1" value="0">
+            </div>
+            <div class="slider" data-cap="volume">
+              <label for="volume">Volumen <output id="volume-out">0</output></label>
+              <input id="volume" type="range" min="-20" max="20" step="1" value="0">
+            </div>
+            <div class="slider" data-cap="temperature">
+              <label for="temperature">Expresividad <output id="temperature-out">0.70</output></label>
+              <input id="temperature" type="range" min="0.1" max="1" step="0.05" value="0.7">
+            </div>
+          </div>
+
+          <div class="field-row">
+            <label class="field-label" for="format">Formato</label>
+            <select id="format"></select>
+          </div>
+          <label class="toggle" id="subtitles-field">
+            <input type="checkbox" id="subtitles">
+            <span>Generar subtítulos .srt</span>
+          </label>
+
+          <button class="btn primary big" id="generate-btn">
+            <span class="btn-label">Generar voz</span>
+            <kbd>Ctrl ↵</kbd>
+          </button>
+          <p class="account" id="account-info"></p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================== PROBAR VOCES ============================== -->
+    <section class="view" id="view-audition" role="tabpanel">
+      <div class="panel">
+        <div class="panel-head">
+          <h1>Probar voces</h1>
+          <span class="counter" id="aud-count"></span>
+        </div>
+        <p class="muted">Escucha todas las voces con la misma frase, marca tus favoritas con ★ y compáralas.
+          Las muestras no llenan tu historial y, si repites una, sale de la caché sin gastar créditos.</p>
+
+        <div class="provider-grid aud-providers" id="aud-providers" role="radiogroup" aria-label="Motor a probar"></div>
+
+        <div class="aud-filters">
+          <select id="aud-language" aria-label="Idioma"></select>
+          <select id="aud-gender" aria-label="Género">
+            <option value="">Todas las voces</option>
+            <option value="female">Femeninas</option>
+            <option value="male">Masculinas</option>
+          </select>
+          <input id="aud-search" type="search" placeholder="Filtrar voces (ej.: narrador, Dalia)..." autocomplete="off">
+        </div>
+
+        <label class="field-label" for="aud-text">Frase de prueba</label>
+        <textarea id="aud-text" rows="2" maxlength="300"></textarea>
+
+        <div class="aud-bar">
+          <label class="toggle">
+            <input type="checkbox" id="aud-official" checked>
+            <span>Usar la muestra oficial de la voz cuando exista (Fish/ElevenLabs, no gasta créditos)</span>
+          </label>
+          <div class="aud-buttons">
+            <button class="btn primary" id="aud-play-all">▶ Escuchar todas</button>
+            <button class="btn ghost" id="aud-stop">■ Detener</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel aud-favorites" id="aud-favorites-panel" hidden>
+        <h2>★ Mis favoritas</h2>
+        <div class="aud-grid" id="aud-favorites"></div>
+      </div>
+
+      <div class="aud-grid" id="aud-grid"></div>
+    </section>
+
+    <!-- ============================== CLONAR ============================== -->
+    <section class="view" id="view-clone" role="tabpanel">
+      <div class="clone-layout">
+        <div class="panel">
+          <h1>Crea tu voz</h1>
+          <p class="muted">Graba o sube <b>10–30 segundos</b> de voz clara, sin música ni ruido.
+            Después elige <b>Fish Audio</b> o <b>Chatterbox</b> en “Generar” y selecciona tu voz.</p>
+
+          <div class="script-box">
+            <span class="field-label">Lee este texto en voz alta</span>
+            <p id="clone-script">Hola, estoy grabando esta muestra para crear mi voz digital. Hablo con calma,
+              a un ritmo natural y vocalizando bien cada palabra. El viento del altiplano sopla frío por la
+              mañana, pero el sol de mediodía calienta las calles de Juliaca.</p>
+          </div>
+
+          <div class="recorder">
+            <button class="btn record" id="record-btn"><span class="dot"></span><span id="record-label">Grabar</span></button>
+            <span class="rec-time" id="rec-time">0:00</span>
+            <span class="muted">o</span>
+            <label class="btn ghost" for="clone-file">Subir archivo</label>
+            <input id="clone-file" type="file" accept="audio/*" hidden>
+          </div>
+          <audio id="clone-preview" controls hidden></audio>
+
+          <form id="clone-form" class="clone-form">
+            <label class="field-label" for="clone-name">Nombre de la voz</label>
+            <input id="clone-name" required maxlength="60" placeholder="Ej.: Mi voz de narrador">
+            <label class="field-label" for="clone-transcript">Transcripción exacta de la muestra</label>
+            <textarea id="clone-transcript" rows="3" maxlength="1000"
+              placeholder="Lo que se dice en el audio (mejora mucho la calidad)"></textarea>
+            <label class="toggle consent">
+              <input type="checkbox" id="clone-consent" required>
+              <span>Confirmo que esta es <b>mi propia voz</b> o que tengo <b>permiso explícito</b> de la persona.
+                No la usaré para suplantar, engañar ni defraudar.</span>
+            </label>
+            <button class="btn primary" type="submit" id="clone-submit" disabled>Guardar voz</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Mis voces</h2>
+          <ul class="cloned-list" id="cloned-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== HISTORIAL ============================== -->
+    <section class="view" id="view-history" role="tabpanel">
+      <div class="panel">
+        <div class="panel-head">
+          <h1>Historial</h1>
+          <span class="muted" id="history-total"></span>
+        </div>
+        <ul class="history" id="history-list"></ul>
+        <button class="btn ghost" id="history-more" hidden>Cargar más</button>
+      </div>
+    </section>
+
+    <!-- ============================== MOTORES ============================== -->
+    <section class="view" id="view-engines" role="tabpanel">
+      <div class="panel">
+        <h1>Motores de voz</h1>
+        <p class="muted">VozForge combina servicios en la nube y modelos open source que corren en tu PC.
+          Activa los que quieras desde el archivo <code>.env</code> (ver README).</p>
+        <div class="engines" id="engines"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
